@@ -2,7 +2,13 @@
 import os
 import sys
 
-env = SConscript("godot-cpp/SConstruct")
+env = Environment(tools=["default"], PLATFORM="")
+# godot-cpp defaults to a universal (x86_64 + arm64) build on macOS, but ECL and
+# libboxercore are built for the host arch only. Override with `scons arch=...`.
+if sys.platform == "darwin":
+    import platform
+    env["arch"] = platform.machine()
+env = SConscript("godot-cpp/SConstruct", {"env": env, "api_version": "4.7"})
 
 # For reference:
 # - CCFLAGS are compilation flags shared between C and C++
@@ -19,6 +25,10 @@ env.Append(CPPDEFINES=[('BOXER_GDEXTENSION')])
 env.Append(CPPPATH=["modules/boxer/", "/opt/homebrew/include"])
 env.Append(LIBS=['libecl', 'libboxercore--all-systems'])
 env.Append(LIBPATH=["/opt/homebrew/lib", "../../"]) #'/Users/sgithens/code/boxer-godot-integration-cleanup/boxer-sunrise'])
+if env["platform"] == "macos":
+    # libecl's install name is @rpath/libecl.*.dylib, which the Godot app's own
+    # rpaths won't find. Add the usual ECL install prefixes.
+    env.Append(LINKFLAGS=["-Wl,-rpath,/usr/local/lib", "-Wl,-rpath,/opt/homebrew/lib"])
 sources = Glob("modules/boxer/*.cpp")
 
 if env["platform"] == "macos":

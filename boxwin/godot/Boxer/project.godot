@@ -12,14 +12,14 @@ config_version=5
 
 config/name="Boxer Godot"
 run/main_scene="uid://pdlvpw8s1sse"
-config/features=PackedStringArray("4.5", "Forward Plus")
+config/features=PackedStringArray("4.7", "Forward Plus")
 boot_splash/show_image=false
 config/icon="res://icon.svg"
 
 [autoload]
 
 Global="*res://scripts/Global.gd"
-NoteValue="*res://addons/SimpleSampler/note_value.gd"
+NoteValue="*uid://gdms0yobdmba"
 
 [display]
 
@@ -28,7 +28,7 @@ window/size/viewport_height=2100
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/SimpleSampler/plugin.cfg", "res://addons/gut/plugin.cfg")
+enabled=PackedStringArray("res://addons/SimpleSampler/plugin.cfg")
 
 [file_customization]
 

@@ -1,0 +1,20 @@
+[configuration]
+
+; Matches the extern "C" init function in modules/boxer/register_types.cpp
+entry_symbol = "boxer_library_init"
+; Must be >= the api_version godot-cpp was built against (see ../SConstruct)
+compatibility_minimum = "4.7"
+; The embedded ECL runtime can't safely be torn down and reloaded in-process
+reloadable = false
+
+[libraries]
+
+; Output paths produced by ../SConstruct
+macos.debug = "res://bin/libgd_boxer.macos.template_debug.framework"
+macos.release = "res://bin/libgd_boxer.macos.template_release.framework"
+linux.debug.x86_64 = "res://bin/libgd_boxer.linux.template_debug.x86_64.so"
+linux.release.x86_64 = "res://bin/libgd_boxer.linux.template_release.x86_64.so"
+linux.debug.arm64 = "res://bin/libgd_boxer.linux.template_debug.arm64.so"
+linux.release.arm64 = "res://bin/libgd_boxer.linux.template_release.arm64.so"
+windows.debug.x86_64 = "res://bin/libgd_boxer.windows.template_debug.x86_64.dll"
+windows.release.x86_64 = "res://bin/libgd_boxer.windows.template_release.x86_64.dll"

@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3 uid="uid://pdlvpw8s1sse"]
+[gd_scene format=3 uid="uid://pdlvpw8s1sse"]
 
 [ext_resource type="Script" uid="uid://cy2jvrckapxht" path="res://scripts/main.gd" id="1_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://7nrew4abjpqi" path="res://scenes/cha.tscn" id="2_tbgi4"]
@@ -8,14 +8,13 @@
 [ext_resource type="PackedScene" uid="uid://bqodvk5rb2nb4" path="res://scenes/row.tscn" id="4_tipki"]
 [ext_resource type="PackedScene" uid="uid://mjcxt81qohg3" path="res://scenes/turtle.tscn" id="5_choun"]
 [ext_resource type="Theme" uid="uid://clyeptsut3tbs" path="res://themes/macOS_light.tres" id="5_o6xl0"]
-[ext_resource type="Script" path="res://scripts/flipping_box.gd" id="5_tbgi4"]
+[ext_resource type="Script" uid="uid://cgbi3olobjs83" path="res://scripts/flipping_box.gd" id="5_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://1h0du8hdutug" path="res://scenes/GraphicsSheet.tscn" id="6_0ld40"]
 [ext_resource type="Script" uid="uid://rq6s8cpuio4s" path="res://addons/SimpleSampler/sampler.gd" id="6_trceg"]
 [ext_resource type="AudioStream" uid="uid://o5pwkcdpex4o" path="res://samples/synth/Ab4.ogg" id="8_jbj1t"]
-[ext_resource type="Script" path="res://scripts/boxer_menu_bar.gd" id="9_85g3d"]
+[ext_resource type="Script" uid="uid://bjghqrhlr4ubh" path="res://scripts/boxer_menu_bar.gd" id="9_85g3d"]
 [ext_resource type="AudioStream" uid="uid://bf67urmbgussm" path="res://samples/synth/B4.ogg" id="9_muem4"]
 [ext_resource type="AudioStream" uid="uid://d2ul4xbuec4jg" path="res://samples/synth/E4.ogg" id="10_dp3eg"]
-[ext_resource type="AudioStream" uid="uid://dvqduqpq41kd" path="res://scripts/Meow.wav" id="11_ya4ey"]
 [ext_resource type="Script" uid="uid://dtpmtwvvk0ac7" path="res://addons/SimpleSampler/sample_resource.gd" id="13_trceg"]
 [ext_resource type="PackedScene" uid="uid://djsgxosaq5u6t" path="res://scenes/Closet_Properties_Popup.tscn" id="17_muem4"]
 [ext_resource type="PackedScene" uid="uid://dlmc8on3q1qvh" path="res://scenes/Box_Types_Popup.tscn" id="18_dp3eg"]
@@ -55,7 +54,7 @@ ambient_light_color = Color(1, 1, 1, 1)
 [sub_resource type="ViewportTexture" id="ViewportTexture_jyhfs"]
 viewport_path = NodePath("FlippingViewport")
 
-[node name="Main" type="Node"]
+[node name="Main" type="Node" unique_id=1376923256]
 script = ExtResource("1_jyhfs")
 cha_scene = ExtResource("2_tbgi4")
 box_scene = ExtResource("3_tefeu")
@@ -63,7 +62,7 @@ row_scene = ExtResource("4_tipki")
 turtle_scene = ExtResource("5_choun")
 graphics_sheet_scene = ExtResource("6_0ld40")
 
-[node name="OpenFileDialog" type="FileDialog" parent="."]
+[node name="OpenFileDialog" type="FileDialog" parent="." unique_id=2123293466]
 unique_name_in_owner = true
 title = "Open a File"
 ok_button_text = "Open"
@@ -72,46 +71,46 @@ display_mode = 1
 access = 2
 use_native_dialog = true
 
-[node name="NotePlayer" type="AudioStreamPlayer" parent="."]
+[node name="NotePlayer" type="AudioStreamPlayer" parent="." unique_id=1856513975]
 unique_name_in_owner = true
 volume_db = 9.391
 script = ExtResource("6_trceg")
 samples = Array[ExtResource("13_trceg")]([SubResource("Resource_trceg"), SubResource("Resource_0ld40"), SubResource("Resource_gqmmt")])
 metadata/_custom_type_script = "uid://rq6s8cpuio4s"
 
-[node name="TopLevelContainer" type="VBoxContainer" parent="."]
+[node name="TopLevelContainer" type="VBoxContainer" parent="." unique_id=1283019258]
 unique_name_in_owner = true
 offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 2
 mouse_behavior_recursive = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="TopLevelContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="TopLevelContainer" unique_id=631438356]
 layout_mode = 2
 
-[node name="EventQueueLabel" type="Label" parent="TopLevelContainer/HBoxContainer"]
+[node name="EventQueueLabel" type="Label" parent="TopLevelContainer/HBoxContainer" unique_id=2061538918]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Event Queue:"
 
-[node name="EventQueueSize" type="Label" parent="TopLevelContainer/HBoxContainer"]
+[node name="EventQueueSize" type="Label" parent="TopLevelContainer/HBoxContainer" unique_id=1112138193]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "0"
 
-[node name="label" type="Label" parent="TopLevelContainer/HBoxContainer"]
+[node name="label" type="Label" parent="TopLevelContainer/HBoxContainer" unique_id=1226582203]
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Lisp Queue:"
 
-[node name="LispQueueSize" type="Label" parent="TopLevelContainer/HBoxContainer"]
+[node name="LispQueueSize" type="Label" parent="TopLevelContainer/HBoxContainer" unique_id=1353575351]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Event Queue:"
 
-[node name="PrintScrObjs" type="Button" parent="TopLevelContainer/HBoxContainer"]
+[node name="PrintScrObjs" type="Button" parent="TopLevelContainer/HBoxContainer" unique_id=1189651913]
 z_index = 4096
 z_as_relative = false
 layout_mode = 2
@@ -119,121 +118,120 @@ mouse_behavior_recursive = 2
 text = "Print Scr-0bjs
 "
 
-[node name="PrintActObjs" type="Button" parent="TopLevelContainer/HBoxContainer"]
+[node name="PrintActObjs" type="Button" parent="TopLevelContainer/HBoxContainer" unique_id=772337140]
 layout_mode = 2
 mouse_behavior_recursive = 2
 text = "Print Act-Objs
 "
 
-[node name="PauseStart" type="Button" parent="TopLevelContainer/HBoxContainer"]
+[node name="PauseStart" type="Button" parent="TopLevelContainer/HBoxContainer" unique_id=962905262]
 layout_mode = 2
 text = "Pause Queues"
 
-[node name="ToolbarContainer" parent="TopLevelContainer" instance=ExtResource("4_tefeu")]
+[node name="ToolbarContainer" parent="TopLevelContainer" unique_id=479721927 instance=ExtResource("4_tefeu")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="MessageBarContainer" type="HBoxContainer" parent="TopLevelContainer"]
+[node name="MessageBarContainer" type="HBoxContainer" parent="TopLevelContainer" unique_id=473932255]
 unique_name_in_owner = true
 layout_mode = 2
 theme = ExtResource("5_o6xl0")
 
-[node name="BoxerStatusLine" type="Label" parent="TopLevelContainer/MessageBarContainer"]
+[node name="BoxerStatusLine" type="Label" parent="TopLevelContainer/MessageBarContainer" unique_id=60304866]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="OutermostBoxScroll" type="ScrollContainer" parent="TopLevelContainer"]
+[node name="OutermostBoxScroll" type="ScrollContainer" parent="TopLevelContainer" unique_id=833827322]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 mouse_behavior_recursive = 2
 
-[node name="OutermostBoxHolder" type="PanelContainer" parent="TopLevelContainer/OutermostBoxScroll"]
+[node name="OutermostBoxHolder" type="PanelContainer" parent="TopLevelContainer/OutermostBoxScroll" unique_id=1955463031]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="World" parent="TopLevelContainer/OutermostBoxScroll/OutermostBoxHolder" instance=ExtResource("3_tefeu")]
+[node name="World" parent="TopLevelContainer/OutermostBoxScroll/OutermostBoxHolder" unique_id=1551328381 instance=ExtResource("3_tefeu")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="StatusBarContainer" type="HBoxContainer" parent="TopLevelContainer"]
+[node name="StatusBarContainer" type="HBoxContainer" parent="TopLevelContainer" unique_id=429522273]
 unique_name_in_owner = true
 layout_mode = 2
 theme = ExtResource("5_o6xl0")
 
-[node name="RedefinitionStatus" type="Label" parent="TopLevelContainer/StatusBarContainer"]
+[node name="RedefinitionStatus" type="Label" parent="TopLevelContainer/StatusBarContainer" unique_id=2069330565]
 layout_mode = 2
 text = "Mouse/Key Redefinitions Active"
 
-[node name="ZoomStatus" type="Label" parent="TopLevelContainer/StatusBarContainer"]
+[node name="ZoomStatus" type="Label" parent="TopLevelContainer/StatusBarContainer" unique_id=309812323]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Zoom 100%"
 
-[node name="OutermostWaitingArea" type="Node2D" parent="."]
+[node name="OutermostWaitingArea" type="Node2D" parent="." unique_id=860271074]
 unique_name_in_owner = true
 visible = false
 position = Vector2(0, 89)
 
-[node name="Cursor" parent="." instance=ExtResource("4_o6xl0")]
+[node name="Cursor" parent="." unique_id=1053088576 instance=ExtResource("4_o6xl0")]
 unique_name_in_owner = true
 offset_left = 8.0
 offset_top = 6.0
 offset_right = 8.0
 offset_bottom = 6.0
 
-[node name="SelectedRegions" type="Node" parent="."]
+[node name="SelectedRegions" type="Node" parent="." unique_id=2012373589]
 unique_name_in_owner = true
 
-[node name="GDBoxer" type="GDBoxer" parent="."]
+[node name="GDBoxer" type="GDBoxer" parent="." unique_id=1580220458]
 
-[node name="ScreenClip" type="Sprite2D" parent="."]
+[node name="ScreenClip" type="Sprite2D" parent="." unique_id=1823948277]
 visible = false
 position = Vector2(2572, 244)
 
-[node name="FlippingViewport" type="SubViewport" parent="."]
+[node name="FlippingViewport" type="SubViewport" parent="." unique_id=158480705]
 transparent_bg = true
 
-[node name="FlippingBox" type="MeshInstance3D" parent="FlippingViewport"]
+[node name="FlippingBox" type="MeshInstance3D" parent="FlippingViewport" unique_id=1920025724]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.470093)
 mesh = SubResource("QuadMesh_jyhfs")
 surface_material_override/0 = SubResource("StandardMaterial3D_tbgi4")
 script = ExtResource("5_tbgi4")
 
-[node name="Camera3D" type="Camera3D" parent="FlippingViewport"]
+[node name="Camera3D" type="Camera3D" parent="FlippingViewport" unique_id=1694651959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.88318)
 environment = SubResource("Environment_tefeu")
 
-[node name="FlippingSprite" type="Sprite2D" parent="."]
+[node name="FlippingSprite" type="Sprite2D" parent="." unique_id=592143113]
 visible = false
 position = Vector2(284, 454)
 texture = SubResource("ViewportTexture_jyhfs")
 
-[node name="BoxerMenuBar" type="MenuBar" parent="."]
+[node name="BoxerMenuBar" type="MenuBar" parent="." unique_id=1552879561]
 visible = false
 offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 2
 script = ExtResource("9_85g3d")
 
-[node name="MenuWow" type="PopupMenu" parent="BoxerMenuBar"]
+[node name="MenuWow" type="PopupMenu" parent="BoxerMenuBar" unique_id=2032000963]
 oversampling_override = 1.0
 system_menu_id = 2
 item_count = 1
 item_0/text = "This item!"
 item_0/id = 0
 
-[node name="MainAudio" type="AudioStreamPlayer" parent="."]
+[node name="MainAudio" type="AudioStreamPlayer" parent="." unique_id=1151529228]
 unique_name_in_owner = true
-stream = ExtResource("11_ya4ey")
 
-[node name="ClosetPropertiesPopup" parent="." instance=ExtResource("17_muem4")]
+[node name="ClosetPropertiesPopup" parent="." unique_id=75992828 instance=ExtResource("17_muem4")]
 unique_name_in_owner = true
 visible = false
 
-[node name="BoxTypesPopup" parent="." instance=ExtResource("18_dp3eg")]
+[node name="BoxTypesPopup" parent="." unique_id=1831820795 instance=ExtResource("18_dp3eg")]
 unique_name_in_owner = true
 visible = false
 

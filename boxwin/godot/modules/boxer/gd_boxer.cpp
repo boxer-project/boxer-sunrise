@@ -53,9 +53,8 @@ void GDBoxer::handle_open_file(Variant path) {
     BOXER_STRING str_path = String(path);
     // TODO make this work in core engine
     #ifdef BOXER_GDEXTENSION
-    BOXER_PRINT("\nhandle_open_file1.11: ", path, " hmm: ", str_path, " hmm2: ", str_path.utf8());
     cl_object handle_boxer_open_file_funname = ecl_make_symbol("GODOT-OPEN-FILE", "BOXER");
-    cl_funcall(2, handle_boxer_open_file_funname, ecl_make_simple_base_string(str_path.ascii(), str_path.length()));
+    cl_funcall(2, handle_boxer_open_file_funname, ecl_make_simple_base_string(str_path.ascii().get_data(), str_path.length()));
     #endif
 
 }
@@ -79,11 +78,7 @@ cl_object convert_godot_to_ecl(Variant value) {
     else if (value.STRING == type) {
         BOXER_STRING str = String(value);
         // TODO does this handle unicode??? try and maybe switch to str.utf8()?
-#ifdef BOXER_GDEXTENSION
-        return ecl_make_simple_base_string(str.ascii(), str.length());
-#else
-        return ecl_make_simple_base_string(str.ascii().ptr(), str.length());
-#endif
+        return ecl_make_simple_base_string(str.ascii().get_data(), str.length());
     }
     else if (value.ARRAY == type) {
         cl_object togo = cl_make_array(1, ecl_make_fixnum(((Array)value).size()));
