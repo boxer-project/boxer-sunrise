@@ -211,7 +211,8 @@ func _process(_delta: float) -> void:
     %World.scale = Vector2(canvas_zoom, canvas_zoom)
     %Cursor.scale = Vector2(canvas_zoom, canvas_zoom)
     %ZoomStatus.text = "Zoom {0}%".format([canvas_zoom * 100])
-    update_outermost_box_size(%OutermostBoxHolder.get_child(0))
+    if %OutermostBoxHolder.get_child_count() > 0:
+        update_outermost_box_size(%OutermostBoxHolder.get_child(0))
 
 
     if boxer_scene_queue.size() > 0:
@@ -356,6 +357,10 @@ func make_graphics_sheet(boxer_graphics_sheet):
     graphics_sheet.boxer_graphics_sheet = boxer_graphics_sheet
     return graphics_sheet
 
+# Called from lisp's setup-initial-fonts via godot-call-main; the font cache lives in Global.
+func get_boxer_font(font_no: int, font_name: String, size: int, is_bold, is_italic):
+    return Global.get_boxer_font(font_no, font_name, size, is_bold, is_italic)
+
 
 func set_outermost_screenbox(box: Control):
     # The outermost_box is the currently fullscreened box.
@@ -383,7 +388,11 @@ func set_outermost_screenbox(box: Control):
         %World.reparent(%OutermostWaitingArea)
         outermost_box_prev_row = box.get_parent()
         outermost_box_prev_pos = box.get_index()
-        box.reparent(%OutermostBoxHolder)
+        # A newly made box (e.g. the initial outermost box from lisp) has no parent yet.
+        if box.get_parent():
+            box.reparent(%OutermostBoxHolder)
+        else:
+            %OutermostBoxHolder.add_child(box)
 
     # Copied from _ready for now
     box.position = Vector2(0, 0)

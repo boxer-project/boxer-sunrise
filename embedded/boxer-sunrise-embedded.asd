@@ -1,10 +1,4 @@
 (defsystem "boxer-sunrise-embedded"
   :author "Steven Githens"
-  :license ""
-  :components ((:file "boxer-embedded")
-              ;;  #+emscripten (:file "embedded-utils")
-              ;;  #+emscripten (:file "godot-advice")
-              ;;  #+emscripten (:file "music-prims")
-              ;;  #+emscripten (:file "video-prims")
-               )
+  :components ((:file "boxer-embedded"))
   :depends-on (:boxer-sunrise-core))

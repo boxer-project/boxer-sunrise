@@ -6,8 +6,11 @@
 (defvar *host-target*
   (c::get-target-info))
 
+;; The target info's ECL version must match the host ECL exactly. Set
+;; ECL_WASM_TARGET_INFO to use another one, e.g. ~/code/ecl/ecl-emscripten/target-info.lsp
 (defvar *wasm-target*
-  (c:read-target-info "./scripts/target-info.lsp"))
+  (c:read-target-info (or (uiop:getenv "ECL_WASM_TARGET_INFO")
+                          "./scripts/target-info.lsp")))
 
 (defparameter *cc-target* *host-target*)
 ;; (defparameter *cc-cache-dir* #P"/tmp/ecl-cc-cache/")

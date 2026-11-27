@@ -10,8 +10,8 @@
 (trace uiop/pathname:ensure-absolute-pathname)
 
 (when *wasm*
-  (setf c::*user-linker-flags*  "-sSHARED_MEMORY=1 -sWASM_WORKERS=1 -pthread" )
-  (setf c::*user-cc-flags*  "-sSHARED_MEMORY=1 -sWASM_WORKERS=1 -pthread" ))
+  (setf c::*user-linker-flags*  "-sSHARED_MEMORY=1 -sWASM_WORKERS=1 -pthread -sSUPPORT_LONGJMP=wasm" )
+  (setf c::*user-cc-flags*  "-sSHARED_MEMORY=1 -sWASM_WORKERS=1 -pthread -sSUPPORT_LONGJMP=wasm" ))
 
 (print "Compiler Messages: ")
 (print c::*suppress-compiler-messages*)
@@ -21,11 +21,11 @@
 (print *features*)
 
 (when *wasm*
-  ;; (:ASDF-ECL/CC::cross-compile-plan "libboxercore" :ASDF-ECL/CC::*wasm-target*)
-  (:ASDF-ECL/CC::cross-compile "libboxercore" :target :ASDF-ECL/CC::*wasm-target*))
+  ;; (ASDF-ECL/CC::cross-compile-plan "libboxercore" ASDF-ECL/CC::*wasm-target*)
+  (ASDF-ECL/CC::cross-compile "libboxercore" :target ASDF-ECL/CC::*wasm-target*))
 
 (unless *wasm*
-  (:ASDF-ECL/CC::cross-compile-plan "libboxercore" :ASDF-ECL/CC::*host-target*)
-  (:ASDF-ECL/CC::cross-compile "libboxercore" :target :ASDF-ECL/CC::*host-target*))
+  (ASDF-ECL/CC::cross-compile-plan "libboxercore" ASDF-ECL/CC::*host-target*)
+  (ASDF-ECL/CC::cross-compile "libboxercore" :target ASDF-ECL/CC::*host-target*))
 
 (quit)

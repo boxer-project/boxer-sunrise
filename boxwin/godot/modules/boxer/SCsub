@@ -13,10 +13,11 @@ env_boxer = env_modules.Clone()
 env_boxer.add_source_files(env.modules_sources, "*.cpp")
 
 if env['platform'] == 'web':
-    env_boxer.Append(CPPPATH=[Dir("/home/sgithens/code/ecl/ecl-wasm").abspath])
-    env.Append(LIBPATH=[Dir('/home/sgithens/code/wecl/Code/wasm-ecl').abspath])
-    env.Append(CCFLAGS=["-sERROR_ON_UNDEFINED_SYMBOLS=0", "-sSUPPORT_LONGJMP=1", "-sWASM_WORKERS=1", "-sSHARED_MEMORY=1"])
-    env.Append(LINKFLAGS=["-sERROR_ON_UNDEFINED_SYMBOLS=0", "-sSUPPORT_LONGJMP=1", "-sWASM_WORKERS=1", "-sSHARED_MEMORY=1"])
+    env_boxer.Append(CPPPATH=[Dir("/Users/sgithens/code/ecl/ecl-emscripten").abspath])
+    env.Append(LIBPATH=[Dir('/Users/sgithens/code/ecl/ecl-emscripten').abspath,
+                        Dir('/Users/sgithens/code/boxer-sunrise/ecl-cc-cache/Users/sgithens/code/boxer-sunrise/embedded').abspath])
+    env.Append(CCFLAGS=["-sERROR_ON_UNDEFINED_SYMBOLS=0", "-sWASM_WORKERS=1", "-sSHARED_MEMORY=1"])
+    env.Append(LINKFLAGS=["-sERROR_ON_UNDEFINED_SYMBOLS=0", "-sWASM_WORKERS=1", "-sSHARED_MEMORY=1"])
     env.Append(LIBS=['ecl', 'eclgc', 'eclgmp', 'liblibboxercore'])
 else:
     env_boxer.Append(CPPPATH=[Dir("/Users/sgithens/code/ecl/ecl-host/include/").abspath])

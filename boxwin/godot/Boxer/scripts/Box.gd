@@ -229,6 +229,8 @@ func insert_row_at_row_no(row: Node, row_no: int) -> Node:
     return row
 
 func delete_row_at_row_no(pos: int) -> void:
+    if pos < 0 or pos >= %RowsBox.get_child_count():
+        return
     var to_remove = %RowsBox.get_child(pos)
     if to_remove:
         %RowsBox.remove_child(to_remove)

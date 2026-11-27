@@ -612,7 +612,13 @@ or when loading the package is optional."
                 :ensure-symbol name
                 (reify-package (symbol-package existing) package)
                 status intern)
-               (unintern existing))
+               ;; 2026-11-26 sgithens Hack for issues with uiop needing to be necessary for
+               ;; certain ECL loading operations, and different versions of uiop.
+               ;; boxer-sunrise: upstream calls (unintern existing) with no package, which
+               ;; uninterns from *PACKAGE*. That is usually a harmless no-op, but ECL
+               ;; signals a package-lock error when *PACKAGE* is COMMON-LISP (ASDF loads with
+               ;; it bound that way), breaking the reload of this UIOP over ECL's bundled one.
+               (unintern existing package))
              (when intern
                (intern* name package))))))))
   (declaim (ftype (function (t t t &optional t) t) ensure-exported))

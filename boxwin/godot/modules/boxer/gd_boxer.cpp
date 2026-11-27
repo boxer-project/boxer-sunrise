@@ -2,15 +2,18 @@
 
 #ifdef BOXER_GDEXTENSION
 #include <godot_cpp/core/class_db.hpp>
+#include <godot_cpp/classes/file_access.hpp>
 #define BOXER_PRINT UtilityFunctions::print
 #define BOXER_STRING godot::String
 #else
 #include "core/object/class_db.h"
+#include "core/io/file_access.h"
 #define BOXER_PRINT print_line
 #define BOXER_STRING String
 #endif
 
 #include <ecl/ecl.h>
+#include <cstring>
 
 #ifdef BOXER_GDEXTENSION
 using namespace godot;
@@ -326,6 +329,23 @@ cl_object lisp_boxer_push_with_main_node(cl_object args_vector) {
     return ECL_NIL;
 }
 
+// Load lisp files, including those packaged in Godot's res:// file system. Works the same on the desktop,
+// exported .pck files, and WASM builds.
+static void load_lisp_resource(const BOXER_STRING &path) {
+    PackedByteArray src = FileAccess::get_file_as_bytes(path);
+    if (src.is_empty()) {
+        BOXER_PRINT("Missing lisp file: ", path);
+        return;
+    }
+    // A UTF-8 decoding stream over the raw bytes. We're reading these as octets because ecl_decode_from_cstring
+    // was failing out with STORAGE-EXHAUSTED on any larger string.
+    cl_object octets = ecl_alloc_simple_vector(src.size(), ecl_aet_b8);
+    memcpy(octets->vector.self.b8, src.ptr(), src.size());
+    cl_object stream = si_make_sequence_input_stream(3, octets, ecl_make_keyword("EXTERNAL-FORMAT"), ecl_make_keyword("UTF-8"));
+    BOXER_PRINT("Loading ", path);
+    cl_load(3, stream, ecl_make_keyword("VERBOSE"), ECL_NIL);
+}
+
 // main_boxer_node, world_node, first_row_node
 void GDBoxer::startup_lisp(Node* m_node, Node* world_node, Node* first_row_node) {
     cl_object result;
@@ -427,16 +447,16 @@ void GDBoxer::startup_lisp(Node* m_node, Node* world_node, Node* first_row_node)
     result = cl_eval(c_string_to_object("(box::run-redisplay-inits)"));
     ecl_print(result, ECL_T);
 
-#ifdef BOXER_GDEXTENSION
-    result = cl_eval(c_string_to_object("(load \"/Users/sgithens/code/boxer-sunrise/embedded/embedded-utils.lisp\")"));
-    ecl_print(result, ECL_T);
-    result = cl_eval(c_string_to_object("(load \"/Users/sgithens/code/boxer-sunrise/embedded/godot-advice.lisp\")"));
-    ecl_print(result, ECL_T);
-    result = cl_eval(c_string_to_object("(load \"/Users/sgithens/code/boxer-sunrise/embedded/music-prims.lisp\")"));
-    ecl_print(result, ECL_T);
-    result = cl_eval(c_string_to_object("(load \"/Users/sgithens/code/boxer-sunrise/embedded/video-prims.lisp\")"));
-    ecl_print(result, ECL_T);
+#ifndef BOXER_GDEXTENSION
+    // Matches how the rest of boxercore was compiled for the web.
+    cl_eval(c_string_to_object("(pushnew :emscripten *features*)"));
 #endif
+    // The godot glue files are loaded only now, after the initial box and redisplay
+    // are set up, because their hooks change startup behavior if active earlier.
+    const char *glue_lisp_files[] = { "embedded-utils", "godot-advice", "music-prims", "video-prims" };
+    for (const char *name : glue_lisp_files) {
+        load_lisp_resource(BOXER_STRING("res://lisp/") + name + ".lisp");
+    }
 
     cl_object cl_world_node = ecl_make_foreign_data(ECL_NIL, 0, world_node);
     cl_object cl_first_row_node = ecl_make_foreign_data(ECL_NIL, 0, first_row_node);
