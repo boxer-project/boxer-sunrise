@@ -189,7 +189,9 @@ cl_object lisp_boxer_make_packed_byte_array(cl_object size) {
 
 cl_object lisp_boxer_packed_byte_array_set(cl_object pbarray, cl_object index, cl_object new_byte) {
     PackedInt32Array *pba = (PackedInt32Array*) ecl_foreign_data_pointer_safe(pbarray);
-    int b = ecl_fixnum(new_byte);
+    // Pixels are unsigned 32 bit with alpha in the top byte, so opaque ones are bignums on wasm32,
+    // where fixnums are only 30 bits. ecl_fixnum would read the bignum's pointer bits instead.
+    int32_t b = (int32_t) ecl_to_uint32_t(new_byte);
     int idx = ecl_fixnum(index);
     pba->set(idx, b);
     return ECL_NIL;
