@@ -80,6 +80,11 @@ func _ready() -> void:
     boxer_event_queue_mutex = Mutex.new()
     boxer_scene_queue_mutex = Mutex.new()
     cursor = $Cursor
+    # On the web, boxes come packed in res://, so open from there instead of the browser's
+    # empty virtual file system. Lisp loads the res:// paths this returns (see read-internal).
+    if OS.has_feature("web"):
+        open_dialog.access = FileDialog.ACCESS_RESOURCES
+        open_dialog.filters = PackedStringArray(["*.box ; Boxer Files"])
     # Have the main world box take up the entire screen
     update_outermost_box_size(%World)
     outermost_box = %World

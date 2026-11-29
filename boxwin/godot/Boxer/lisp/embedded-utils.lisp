@@ -830,6 +830,37 @@
   (format t "~%godot-open-file: ~A~%" path)
   (com-open-box-file path))
 
+;;;
+;;; Opening .box files from Godot's res:// file system
+;;;
+;;; Files in res:// are packed into the exported .pck (e.g. on WASM) where ECL can't open them, so we
+;;; read their bytes through Godot and load the box from memory. The box isn't marked as a file box,
+;;; since there's nowhere to save it back to. Exports need "*.box" in their include_filter.
+;;;
+
+(defun godot-res-path? (name)
+  (and (stringp name)
+       (> (length name) 6)
+       (string-equal "res://" name :end2 6)))
+
+(defun godot-read-res-box (name)
+  (let ((octets (gdboxer-get-file-as-bytes name)))
+    (when (null octets)
+      (boxer-eval::primitive-signal-error :file-or-directory-not-found name))
+    ;; With verbosity on, load-box reports progress as a percentage of *current-file-length*,
+    ;; which is only set up for real files.
+    (let ((*file-system-verbosity* nil))
+      (with-open-stream (stream (ext:make-sequence-input-stream octets))
+        (load-binary-box-from-stream-internal stream)))))
+
+(defvar *core-read-internal* (fdefinition 'read-internal))
+
+;; Used by the OPEN primitive and com-open-box-file.
+(defun read-internal (name)
+  (if (godot-res-path? name)
+      (godot-read-res-box name)
+      (funcall *core-read-internal* name)))
+
 (defun bw::SHIFT-KEY-PRESSED? () nil)
 
 (defun godot-update-point-location ()

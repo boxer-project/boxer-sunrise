@@ -5,11 +5,13 @@
 #include <godot_cpp/classes/file_access.hpp>
 #define BOXER_PRINT UtilityFunctions::print
 #define BOXER_STRING godot::String
+#define BOXER_FILE_EXISTS FileAccess::file_exists
 #else
 #include "core/object/class_db.h"
 #include "core/io/file_access.h"
 #define BOXER_PRINT print_line
 #define BOXER_STRING String
+#define BOXER_FILE_EXISTS FileAccess::exists
 #endif
 
 #include <ecl/ecl.h>
@@ -329,6 +331,26 @@ cl_object lisp_boxer_push_with_main_node(cl_object args_vector) {
     return ECL_NIL;
 }
 
+// Copies bytes read through Godot into a lisp (unsigned-byte 8) vector.
+static cl_object godot_bytes_to_octets(const PackedByteArray &src) {
+    cl_object octets = ecl_alloc_simple_vector(src.size(), ecl_aet_b8);
+    if (src.size() > 0) {
+        memcpy(octets->vector.self.b8, src.ptr(), src.size());
+    }
+    return octets;
+}
+
+// Returns the contents of a file in Godot's file system (such as res://) as an (unsigned-byte 8)
+// vector, or NIL if it doesn't exist. Files packed into an exported .pck, as on WASM, aren't on any
+// file system ECL can open, so lisp reads them through here.
+cl_object lisp_boxer_get_file_as_bytes(cl_object path) {
+    BOXER_STRING godot_path = String(convert_ecl_to_godot(path));
+    if (!BOXER_FILE_EXISTS(godot_path)) {
+        return ECL_NIL;
+    }
+    return godot_bytes_to_octets(FileAccess::get_file_as_bytes(godot_path));
+}
+
 // Load lisp files, including those packaged in Godot's res:// file system. Works the same on the desktop,
 // exported .pck files, and WASM builds.
 static void load_lisp_resource(const BOXER_STRING &path) {
@@ -339,8 +361,7 @@ static void load_lisp_resource(const BOXER_STRING &path) {
     }
     // A UTF-8 decoding stream over the raw bytes. We're reading these as octets because ecl_decode_from_cstring
     // was failing out with STORAGE-EXHAUSTED on any larger string.
-    cl_object octets = ecl_alloc_simple_vector(src.size(), ecl_aet_b8);
-    memcpy(octets->vector.self.b8, src.ptr(), src.size());
+    cl_object octets = godot_bytes_to_octets(src);
     cl_object stream = si_make_sequence_input_stream(3, octets, ecl_make_keyword("EXTERNAL-FORMAT"), ecl_make_keyword("UTF-8"));
     BOXER_PRINT("Loading ", path);
     cl_load(3, stream, ecl_make_keyword("VERBOSE"), ECL_NIL);
@@ -436,6 +457,12 @@ void GDBoxer::startup_lisp(Node* m_node, Node* world_node, Node* first_row_node)
 
     aux = ecl_make_symbol("GDBOXER-CALL-GODOT-MAIN", "BOXER");
     ecl_def_c_function(aux, (cl_objectfn_fixed) lisp_boxer_push_with_main_node, 1);
+
+    //
+    // FILES
+    //
+    aux = ecl_make_symbol("GDBOXER-GET-FILE-AS-BYTES", "BOXER");
+    ecl_def_c_function(aux, (cl_objectfn_fixed) lisp_boxer_get_file_as_bytes, 1);
 
     //
     // END SIGNAL SETUP
