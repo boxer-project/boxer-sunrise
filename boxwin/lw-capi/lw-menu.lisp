@@ -439,22 +439,26 @@ Modification History (most recent at top)
 
 ;;; **** Edit Menu ****
 
+;; Most of the menu items (and their Command-key accelerators) are invoked on the
+;; CAPI interface process, which on macOS is the main Cocoa thread.  To avoid lockups
+;; the functions are queue-event'd to the Boxer main loop so that we don't run
+;; concurrently with the Boxer process mutating/repainting the editor.
+
 (defun menu-cut-region (data interface)
   (declare (ignore data interface))
-  (boxer::com-cut-region))
+  (queue-event 'boxer::com-cut-region))
 
 (defun menu-copy-region (data interface)
   (declare (ignore data interface))
-  (boxer::com-copy-region))
+  (queue-event 'boxer::com-copy-region))
 
 (defun menu-retrieve (data interface)
   (declare (ignore data interface))
-  (boxer::com-retrieve))
+  (queue-event 'boxer::com-retrieve))
 
 (defun menu-clipboard-paste (d i)
   (declare (ignore d i))
-  (boxer-lw-capi::paste *boxer-frame*)
-  boxer-eval::*novalue*)
+  (queue-event (list 'boxer-lw-capi::paste *boxer-frame*)))
 
 (defun menu-select-box-contents (data interface)
   (declare (ignore data interface))
