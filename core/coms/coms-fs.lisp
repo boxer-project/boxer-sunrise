@@ -264,7 +264,12 @@ Modification History (most recent at top)
       (catch 'cancel-boxer-file-dialog
         (boxer-eval::report-eval-errors-in-editor
           (let* ((filename (or file-to-open (boxer-open-file-dialog)))
-                 (box (read-internal filename)))
+                 ;; When unmarking (e.g. bundled demos/widgets that live inside the
+                 ;; app bundle), don't let the read update *boxer-pathname-default*,
+                 ;; otherwise the next save dialog defaults to a folder we can't save to.
+                 (box (let ((*sticky-file-defaulting?* (and (not unmark-box-as-file?)
+                                                            *sticky-file-defaulting?*)))
+                        (read-internal filename))))
             (when (box? box)
               ;; if this was previously, a saved world box, we need to
               ;; fix up the name slot
@@ -276,8 +281,10 @@ Modification History (most recent at top)
                 (boxer::mark-file-box-clean box)
                 (boxer::unmark-box-as-file box)
                 (boxer::modified box))
-              ;; Add the newly opened file to the recents list
-              (add-recent-file filename)))))
+              ;; Add the newly opened file to the recents list, but not unmarked
+              ;; boxes (e.g. bundled demos) since their paths are in the app bundle
+              (unless unmark-box-as-file?
+                (add-recent-file filename))))))
       ;; this marks the box superior to the box being loaded
       (mark-file-box-dirty (point-row))))
   boxer-eval::*novalue*)
