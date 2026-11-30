@@ -497,17 +497,26 @@ Modification History (most recent at top)
 (defun show-statusbar-popup-callback (menu)
   (setf (capi:item-selected menu) *boxer-window-show-statusbar-p*))
 
+(defun apply-zoom-change ()
+  "The zoom level is baked into the GL projection matrix and the outermost screen box size, both of
+   which are recalculated by check-for-window-resize. That otherwise only runs from the pane display
+   callback when the window is resized, so we run it here the same way (main thread, under the repaint
+   lock) to make the new zoom show up immediately."
+  (reset-global-scrolling)
+  (mp:with-lock (box::*repaint-lock*)
+    (box::check-for-window-resize)))
+
 (defun menu-zoom-in (data interface)
   (declare (ignore data interface))
   (unless (>= (zoom-level *boxer-pane*) 4)
     (setf (zoom-level *boxer-pane*) (+ 0.25 (zoom-level *boxer-pane*))))
-  (reset-global-scrolling))
+  (apply-zoom-change))
 
 (defun menu-zoom-out (data interface)
   (declare (ignore data interface))
   (unless (<=  (zoom-level *boxer-pane*) 0.50)
     (setf (zoom-level *boxer-pane*) (- (zoom-level *boxer-pane*) 0.25)))
-  (reset-global-scrolling))
+  (apply-zoom-change))
 
 ;; **** Do Menu ****
 
