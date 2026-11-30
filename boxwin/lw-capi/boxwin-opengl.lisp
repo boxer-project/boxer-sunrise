@@ -804,6 +804,7 @@
    :confirm-destroy-function 'lw-quit
    :help-callback 'do-tooltip-help
    :activate-callback 'boxwin-activate-callback
+   :initial-focus 'boxer-pane
    ; :toolbar-items (make-toolbar-items)
    :window-styles '(:internal-borderless)
    ))
@@ -1027,7 +1028,10 @@ in macOS."
         (boxer::repaint)
         (setf *boxer-window-show-toolbar-p* cur-toolbar)
         (update-visible-editor-panes)
-        (boxer::repaint))))
+        (boxer::repaint))
+      ;; Backstop for :initial-focus on boxer-frame, in case the re-layouts above
+      ;; moved the keyboard focus off the canvas.
+      (capi:set-pane-focus *boxer-pane*)))
 
   (boxer-command-loop))
 
