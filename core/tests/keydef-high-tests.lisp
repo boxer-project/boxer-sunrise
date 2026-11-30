@@ -47,4 +47,17 @@
 ;; gesture-spec
 #+lispworks (is (symbol-name (boxer::lookup-input-name (boxer::make-gesture-spec 97 0))) "A-KEY")
 
+;;; Tests for lookup-keyword-spec-key-name, used for keyword gesture data such as :up
+
+(is (symbol-name (boxer::lookup-keyword-spec-key-name :up 0)) "UP-ARROW-KEY")
+(is (symbol-name (boxer::lookup-keyword-spec-key-name :f1 1)) "SHIFT-F1-KEY")
+;; Keywords we have no names for (CAPI can send these) return NIL rather than erroring
+(is (boxer::lookup-keyword-spec-key-name :kp-f1 0) nil)
+(is (boxer::lookup-keyword-spec-key-name :applications-menu 0) nil)
+;; Out of range modifier bits also return NIL
+(is (boxer::lookup-keyword-spec-key-name :up 99) nil)
+
+;; The keypad Enter key is treated as Return
+(is (cdr (assoc :kp-enter boxer::*keyword-spec-char-equivalents*)) #\Return)
+
 (finalize)

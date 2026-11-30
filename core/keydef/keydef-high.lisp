@@ -460,12 +460,27 @@
    magic names."
    (logandc2 bits 1))
 
+(defparameter *keyword-spec-char-equivalents*
+  '((:kp-enter . #\Return))
+  "Keyword gesture data that should behave exactly like an ordinary character key.
+   The keypad Enter key (also Fn-Return on Mac laptops) arrives from CAPI as :kp-enter,
+   and has historically been treated as Return.")
+
+(defun lookup-keyword-spec-key-name (keyword bits)
+  "Returns the boxer-user key name for a keyword gesture such as :up or :f1 with the
+   given modifier bits, or NIL if the keyword or modifier combination isn't defined."
+  (let ((names (gethash keyword *keyword-spec-commands*)))
+    (when (and (vectorp names) (array-in-bounds-p names bits))
+      (aref names bits))))
+
 ;;; Hacked up to handle MCL's crippled character system
 (defun handle-boxer-input (data &optional (raw-bits 0) (keep-shift nil))
   (let ((bits (if keep-shift raw-bits (remove-shift-bit raw-bits)))
-        (input (if (numberp data)
-                 (code-char data)
-                 data)))
+        (input (cond ((numberp data)
+                      (code-char data))
+                     ((and (symbolp data)
+                           (cdr (assoc data *keyword-spec-char-equivalents*))))
+                     (t data))))
     ;;;	(increment-key-tick)		;for use with multiple-kill hack
     (status-line-undisplay 'boxer-editor-error)
     ;; increment the event counter
@@ -475,12 +490,14 @@
     ;; an editor command, catch it at this level so the entire command
     ;; gets aborted rather than just the net loading piece.
     (COND ((symbolp input)
-           (let ((key-name (aref (gethash input *keyword-spec-commands*) bits)))
+           ;; Unknown keywords (e.g. :kp-f1, :applications-menu) report as undefined
+           ;; in the status line rather than signalling an error.
+           (let ((key-name (lookup-keyword-spec-key-name input bits)))
              (if (or (null key-name)
                       (not (handle-boxer-key key-name
                                             nil
                                             bits)))
-                (unhandled-boxer-input key-name))))
+                (unhandled-boxer-input (or key-name input)))))
           ((key-event? input)
             ;; Some sort of  key code. Try to lookup a name for it. If it
             ;; has a name call boxer-eval:handle-boxer-key with the name.
