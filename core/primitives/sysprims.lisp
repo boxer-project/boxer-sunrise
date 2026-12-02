@@ -383,13 +383,14 @@
 ;;   (setq *smooth-scrolling?* true-or-false)
 ;;   boxer-eval::*novalue*)
 
-(defboxer-preference bu::global-hotspot-controls (true-or-false)
-  ((*global-hotspot-control?* :boolean
-                              (boxer-eval::boxer-boolean *global-hotspot-control?*))
-   editor
-   ("Should turning a hotspot off or on affect all hotspots?"))
-  (setq *global-hotspot-control?* true-or-false)
-  boxer-eval::*novalue*)
+;; sgithens 2026-12-01 Removing this for now so hotspots are always on, even from loaded files.
+;; (defboxer-preference bu::global-hotspot-controls (true-or-false)
+;;   ((*global-hotspot-control?* :boolean
+;;                               (boxer-eval::boxer-boolean *global-hotspot-control?*))
+;;    editor
+;;    ("Should turning a hotspot off or on affect all hotspots?"))
+;;   (setq *global-hotspot-control?* true-or-false)
+;;   boxer-eval::*novalue*)
 
 ;; added 9/08/02
 (defboxer-preference bu::maximize-window (true-or-false)

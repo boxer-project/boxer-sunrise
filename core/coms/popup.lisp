@@ -483,7 +483,6 @@ Modification History (most recent at top)
           (erase-doc doc doc-x doc-y))))))
 
 ;;; Hotspots
-(defvar *global-hotspot-control?* t)
 
 ;; bound by popup menu tracker for the benefit of the action COMs
 (defvar *hotspot-mouse-box* nil)

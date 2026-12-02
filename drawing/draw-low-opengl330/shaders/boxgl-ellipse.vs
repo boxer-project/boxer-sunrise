@@ -5,6 +5,7 @@ layout (location = 2) in vec3 a_circle_pos; // cx, cy, pen-width
 layout (location = 3) in vec2 a_ellipse_dims;
 
 out vec4 color;
+out vec2 frag_pos; // position in boxer (logical) coordinates, the same space as the shape center
 out vec3 circle_pos;
 out vec2 ellipse_dims;
 
@@ -21,5 +22,6 @@ void main() {
     color = a_color;
     circle_pos = a_circle_pos;
     ellipse_dims = a_ellipse_dims;
+    frag_pos = (transform * model * vec4(a_position.xyz, 1.0)).xy;
     gl_Position = projection * transform * model * vec4(a_position.xyz, 1.0);
 }

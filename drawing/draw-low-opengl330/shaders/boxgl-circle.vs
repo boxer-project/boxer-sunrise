@@ -4,6 +4,7 @@ layout (location = 1) in vec4 a_color;
 layout (location = 2) in vec4 a_circle_pos; // cx, cy, radius, pen-width
 
 out vec4 color;
+out vec2 frag_pos; // position in boxer (logical) coordinates, the same space as the shape center
 out vec4 circle_pos;
 
 uniform mat4 model;
@@ -18,5 +19,6 @@ layout (std140) uniform Matrices
 void main() {
     color = a_color;
     circle_pos = a_circle_pos;
+    frag_pos = (transform * model * vec4(a_position.xyz, 1.0)).xy;
     gl_Position = projection * transform * model * vec4(a_position.xyz, 1.0);
 }

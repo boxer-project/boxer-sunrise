@@ -1,7 +1,9 @@
 #version 330 core
-layout(origin_upper_left) in vec4 gl_FragCoord;
+// Positions are compared in boxer (logical) coordinates rather than gl_FragCoord, which is in
+// framebuffer pixels and so is scaled by the backing scale factor on Retina displays.
 
 in vec4 color;
+in vec2 frag_pos;
 in vec3 circle_pos;
 in vec2 ellipse_dims;
 
@@ -45,7 +47,7 @@ void main() {
     vec4 final_pos = transform * model * vec4(circle_pos.xy, 1.0, 1.0);
     float alpha = 0.0;
 
-    alpha = ellipse(final_pos.xy,  gl_FragCoord.xy, ellipse_dims.x, ellipse_dims.y, circle_pos.z);
+    alpha = ellipse(final_pos.xy,  frag_pos, ellipse_dims.x, ellipse_dims.y, circle_pos.z);
 
     FragColor = vec4(color.xyz, color.w * alpha);
 }

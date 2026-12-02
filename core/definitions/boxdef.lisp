@@ -740,7 +740,7 @@ Modification History (most recent at top)
 
 
 ;; sgithens
-(defvar *GLOBAL-HOTSPOT-CONTROL?* nil)
+(defvar *GLOBAL-HOTSPOT-CONTROL?* t)
 ;; flags for global control, these were previously in popup.lisp
 (defvar *top-left-hotspots-on?*     t)
 (defvar *top-right-hotspots-on?*    t)

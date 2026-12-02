@@ -159,12 +159,10 @@
                    (setq ,warned-about-error-already-gensym nil))))))))
 
 (defun peek-next-key-or-mouse-event ()
-  (loop (let ((ev (car *boxer-eval-queue*)))
-          (cond ((null ev) (return nil))
-                ((mouse-event? ev) (return ev))
-                ((key-event?   ev) (return ev))
-                ((gesture-spec-p ev) (return ev))
-                (t (pop *boxer-eval-queue*))))))
+  "Returns the first key, mouse, or gesture event in the queue, or NIL if there isn't one."
+  (dolist (ev *boxer-eval-queue* nil)
+    (when (or (mouse-event? ev) (key-event? ev) (gesture-spec-p ev))
+      (return ev))))
 
 ;; on the mac, this checks to OS event queue to look for pending unhandled events
 ;; which might not

@@ -940,24 +940,31 @@
                                   (list (+ half-x 1) full-y) (list (+ half-x 1) y)))))))
 
 (defun draw-mouse-toggle-corner (x y)
-  (with-pen-color (*mouse-doc-highlight-color*)
-    ;; top arrow
-    (multiline2 (+ x 1) y
-                 (- (+ x *mouse-corner-highlight-size*) 2) y
-                 (- (+ x *mouse-corner-highlight-size*) 2)
-                 (- (+ y *mouse-corner-highlight-size*) 3))
-    ;; bottom arrow
-    (multiline2 (+ x 1) (+ y 2)
-                 (+ x 1) (- (+ y *mouse-corner-highlight-size*) 2)
-                 (- (+ x *mouse-corner-highlight-size*) 3)
-                 (- (+ y *mouse-corner-highlight-size*) 2))
-    ;; bottom arrow head
-    (draw-line x (+ y 4) (+ x 3) (+ y 4))
-    ;; top arrow head
-    (draw-line (+ x *mouse-corner-highlight-size*)
-               (- (+ y *mouse-corner-highlight-size*) 4)
-               (- (+ x *mouse-corner-highlight-size*) 3)
-               (- (+ y *mouse-corner-highlight-size*) 4))))
+  "Currently two bent arrows chasing each other, on a light blue circle with a black border."
+  (let ((half-x (+ x (/ *mouse-corner-highlight-size* 2)))
+        (half-y (+ y (/ *mouse-corner-highlight-size* 2))))
+    (with-pen-size (1)
+      (with-pen-color (*mouse-toggle-corner--background-color*)
+        (draw-circle half-x half-y (* *mouse-corner-highlight-size* 0.7) t))
+      (with-pen-color (*mouse-doc-highlight-color*)
+        (draw-circle half-x half-y (* *mouse-corner-highlight-size* 0.7) nil)
+        ;; top arrow
+        (multiline2 (+ x 1) y
+                    (- (+ x *mouse-corner-highlight-size*) 2) y
+                    (- (+ x *mouse-corner-highlight-size*) 2)
+                    (- (+ y *mouse-corner-highlight-size*) 3))
+        ;; bottom arrow
+        (multiline2 (+ x 1) (+ y 2)
+                    (+ x 1) (- (+ y *mouse-corner-highlight-size*) 2)
+                    (- (+ x *mouse-corner-highlight-size*) 3)
+                    (- (+ y *mouse-corner-highlight-size*) 2))
+        ;; bottom arrow head
+        (draw-line x (+ y 4) (+ x 3) (+ y 4))
+        ;; top arrow head
+        (draw-line (+ x *mouse-corner-highlight-size*)
+                   (- (+ y *mouse-corner-highlight-size*) 4)
+                   (- (+ x *mouse-corner-highlight-size*) 3)
+                   (- (+ y *mouse-corner-highlight-size*) 4))))))
 
 (defun draw-mouse-resize-corner (x-in y-in)
   "Currently a set of arrows pointing NW to SE on a white circle with black border."

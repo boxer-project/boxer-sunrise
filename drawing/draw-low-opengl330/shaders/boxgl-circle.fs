@@ -1,7 +1,9 @@
 #version 330 core
-layout(origin_upper_left) in vec4 gl_FragCoord;
+// Positions are compared in boxer (logical) coordinates rather than gl_FragCoord, which is in
+// framebuffer pixels and so is scaled by the backing scale factor on Retina displays.
 
 in vec4 color;
+in vec2 frag_pos;
 in vec4 circle_pos;
 
 uniform mat4 model;
@@ -39,10 +41,10 @@ void main() {
     float alpha = 0.0;
 
     if (circle_pos.w > 0.0) {
-        alpha = hollow_circle(final_pos.xy , gl_FragCoord.xy, circle_pos.z, circle_pos.w);
+        alpha = hollow_circle(final_pos.xy , frag_pos, circle_pos.z, circle_pos.w);
     }
     else {
-        alpha = circle(final_pos.xy , gl_FragCoord.xy, circle_pos.z);
+        alpha = circle(final_pos.xy , frag_pos, circle_pos.z);
     }
 
     FragColor = vec4(color.xyz, alpha * color.w);
