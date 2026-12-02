@@ -301,5 +301,8 @@
           (content-wid bw::*boxer-pane*)    (max pane-width wid))
 
     #+lispworks
+    (bw::clamp-global-scrolling outer-screen-box)
+
+    #+lispworks
     (capi:apply-in-pane-process *boxer-frame*
       (lambda () (bw::update-outer-scrollbars outer-screen-box *boxer-frame*)))))

@@ -169,7 +169,9 @@
                      (display-style-fixed-hei (display-style-list osb))
                      (= obwid (display-style-fixed-wid (display-style-list osb)))
                      (= obhei (display-style-fixed-hei (display-style-list osb))))
-          (reset-global-scrolling)
+          ;; On LispWorks, clamp-global-scrolling (called from repaint-fill-dimensions) keeps the scroll
+          ;; offsets in range for the new size, so we can preserve the scroll position across resizes.
+          #-lispworks (reset-global-scrolling)
           (multiple-value-bind (ww wh) (viewport-size *boxer-pane*)
             (gl-reshape ww wh))
           (box::set-fixed-size osb obwid obhei))))))

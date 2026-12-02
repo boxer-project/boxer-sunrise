@@ -32,6 +32,25 @@
          (box-wid  (* zoom (box::screen-obj-wid screen-box))))
     (* (/ 1 zoom) (- box-wid pane-wid (- (outer-scrollbars-padhack))))))
 
+(defun clamp-global-scrolling (screen-box)
+  "Keeps the global scroll offsets within the range allowed by the current size of the outermost screen box.
+   The outermost box is re-measured on every repaint, so if its contents shrink (or ensure-row-is-displayed
+   overshoots) while the window is scrolled, the old offset can point past the end of the box, leaving its
+   borders pulled away from the edges of the pane."
+  (let* ((max-v (max 0 (max-vertical-scroll *boxer-pane* screen-box)))
+         (max-h (max 0 (max-horizontal-scroll *boxer-pane* screen-box)))
+         (cur-v (vertical-scroll *boxer-pane*))
+         (cur-h (horizontal-scroll *boxer-pane*))
+         ;; scroll offsets are negative, running from 0 down to (- max)
+         (new-v (min 0 (max cur-v (- max-v))))
+         (new-h (min 0 (max cur-h (- max-h)))))
+    (unless (and (= new-v cur-v) (= new-h cur-h))
+      (setf (vertical-scroll *boxer-pane*) new-v
+            (horizontal-scroll *boxer-pane*) new-h)
+      ;; The transform was already uploaded to the GPU for this frame, so refresh it.
+      (box::adjust-global-scroll *boxer-pane*)
+      (box::update-gpu-matrices))))
+
 (defun update-outer-scrollbars (screen-box frame)
   ;; A few things.
   ;; 1. If the outermost screen box fits on the entire canvas (either way) then that scroll-bar should
