@@ -67,6 +67,18 @@ Modification History (most recent at top)
   (concatenate 'string "Boxer version " (boxer-component-version)
                " BSD License openGL 3.2" #+macosx " macOS"  #+win32 " windows Experimental"))
 
+(defun boxer-version-rows ()
+  "Returns the rows of version information shown by the BOXER-VERSION primitive, as a list
+  of lists of strings: the boxer version, the lisp implementation, and the machine."
+  (list (list (system-version))
+        (list (lisp-implementation-version) (lisp-implementation-type))
+        (list (machine-type) (machine-instance))))
+
+(defun boxer-version-string ()
+  "Returns the BOXER-VERSION information as a 3 line string, suitable for prepending
+  to error reports and backtraces."
+  (format nil "~{~{~A~^ ~}~%~}" (boxer-version-rows)))
+
 (defvar *resources-dir* nil
   "This is the directory on disc where we can expect to find things like the Fonts and Images directories.")
 

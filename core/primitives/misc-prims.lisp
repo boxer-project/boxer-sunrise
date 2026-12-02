@@ -410,9 +410,7 @@
                                           )))))
 
 (boxer-eval::defboxer-primitive bu::boxer-version ()
-  (crock-make-vc `((,(system-version))
-                    (,(lisp-implementation-version) ,(lisp-implementation-type))
-                    (,(machine-type) ,(machine-instance)))))
+  (crock-make-vc (boxer-version-rows)))
 
 
 

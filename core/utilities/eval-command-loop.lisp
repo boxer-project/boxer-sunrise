@@ -139,10 +139,14 @@
             #'(lambda (c)
                 (cond ((or ,warned-about-error-already-gensym
                            (and (not *automagic-lisp-error-handling*) *debug-errors*))
+                       (ignore-errors
+                         (format *debug-io* "~&~%~A~%" (boxer::boxer-version-string))
+                         (force-output *debug-io*))
                        (invoke-debugger c))
                       ((and (not *debug-errors*) (not *automagic-lisp-error-handling*))
                        ;; TODO sgithens Cross platform version of this
-                       #+lispworks (show-error-dialog (format nil "Lisp Error:~A ~%  backtrace: ~%~A"
+                       #+lispworks (show-error-dialog (format nil "~ALisp Error:~A ~%  backtrace: ~%~A"
+                                                  (or (ignore-errors (format nil "~A~%" (boxer::boxer-version-string))) "")
                                                   c (with-output-to-string (str)
                                                       (dbg::output-backtrace :brief :stream str)
                                                       (format str "~%~%Verbose:~%")
