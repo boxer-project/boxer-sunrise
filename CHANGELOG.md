@@ -1,5 +1,43 @@
 # Change Log
 
+## 3.4.32 2026-12-02
+
+This is a maintenance release for the stable desktop Lispworks Boxer that fixes a number of UI regressions with
+zooming, hover-over corners, and keyboard bindings, as well as a potential freeze during cut/copy/paste.
+Quite a bit of work has continued on the Godot frontend as well, including an upgrade to Godot 4.7 and fix-ups of the
+WASM version and their related build scripts.
+
+ui
+  - Focusing boxer input on startup so you can immediately start typing.
+  - Updating demo insertions to not change the default save folder or get added to recent files.
+  - Fixing outermost box offset mismatches when the size changes due to editing.
+
+regression
+  - Fixing zooming
+  - Updating x/y coords in circle/arcs/ellipses to properly fix corner hoverovers.
+  - No longer throwing away popup docs from the queue when peeking at input events.
+  - Adding back some keys like kp-enter, default nil lookup, and mapping for duplicate keys that mean the
+    same thing.
+
+freeze Moving cut/copy/paste operations to event queue to avoid deadlocks.
+
+debug Dumping boxer-version information before stack traces for bug reporting clarity.
+
+embedded Adding serial t to asd so that components depend on each other in the order written.
+
+godot
+  - Upgrading from Godot 4.5 to 4.7
+  - Cleaning up WASM build
+    - In progress cleaning up bits between ECL's and Godot's WASM builds
+    - Moving lisp files into Godot's res:// file system so they are read the same on the
+      desktop and wasm
+    - Minor arg checks in gdscript functions
+    - Trueing up wasm build script
+  - Adding NotoSans fonts compatible with Godot's Bolding and Italicizing, and good defaults when others
+    aren't available.
+  - Adding ability to open box files from res:// in the wasm build.
+  - Fixing pixmap rendering pixel bits on wasm
+
 ## 3.4.31 2026-11-17
 
 This is a small follow-up release that resolves from regressions with sprite displays being cached and not

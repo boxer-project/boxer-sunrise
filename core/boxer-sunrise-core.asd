@@ -8,7 +8,7 @@
 |#
 
 (defsystem "boxer-sunrise-core"
-  :version "3.4.31"
+  :version "3.4.32"
   :author "Steven Githens"
   :license ""
   :depends-on (:uiop
