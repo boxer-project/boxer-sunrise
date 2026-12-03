@@ -22,24 +22,52 @@
 ; in the glyph atlas and can be drawn with triangles as well.
 
 (defclass boxer-gl-mesh ()
-  ((arr :initform (gl:alloc-gl-array :float (* 7 1024)))
+  ((arr :initform (gl:alloc-gl-array :float (* 7 1024))
+     :documentation "Scratch C array used to stage the vertices of a single item before copying it to the vbo.")
    (vao :initform (gl:gen-vertex-array) :accessor mesh-vao)
    (vbo :initform (gl:gen-buffer) :accessor mesh-vbo)
-   (size :initform (* 7 1024))
+   (capacity :initform (* 7 1024) :initarg :capacity :accessor mesh-capacity
+     :documentation "Number of floats currently allocated in the vbo.")
    (pos :initform 0 :accessor mesh-pos
      :documentation "Number of floats")))
 
 (defun make-boxer-xyz-rgba-mesh (&key (size 1024))
   "Create a mesh for buffering boxer lines, rectangles and other items that can be drawn with triangles.
   Each vertice stride is 7 floats: x y z r g b a"
-  (let ((mesh (make-instance 'boxer-gl-mesh)))
+  (let ((mesh (make-instance 'boxer-gl-mesh :capacity (* size 7))))
     (setup-xyz-rgba-vao (mesh-vao mesh) (mesh-vbo mesh) size)
     mesh))
 
 (defun make-boxer-glyphs-xyz-txty-rgba-mesh (&key (size 4096))
-  (let ((mesh (make-instance 'boxer-gl-mesh)))
+  (let ((mesh (make-instance 'boxer-gl-mesh :capacity (* size 9))))
     (setup-xyz-txty-rgba-vao (mesh-vao mesh) (mesh-vbo mesh) size)
     mesh))
+
+(defun ensure-mesh-capacity (mesh num-floats)
+  "Makes sure the mesh's vbo has room for `num-floats` more floats past the current `mesh-pos`, growing
+  it (by doubling) if necessary. The existing contents are preserved and the vbo keeps the same name, so
+  the vertex attribute bindings on the mesh's vao remain valid.
+
+  The mesh's vbo must currently be bound to :array-buffer when this is called."
+  (let ((needed (+ (mesh-pos mesh) num-floats))
+        (old-capacity (mesh-capacity mesh)))
+    (when (> needed old-capacity)
+      (let ((new-capacity (max 1 old-capacity))
+            (used-bytes (* (mesh-pos mesh) *cffi-float-size*)))
+        (loop while (< new-capacity needed)
+              do (setf new-capacity (* 2 new-capacity)))
+        (if (zerop used-bytes)
+          (%gl:buffer-data :array-buffer (* new-capacity *cffi-float-size*) (cffi:null-pointer) :dynamic-draw)
+          (let ((tmp (gl:gen-buffer)))
+            ;; Stash the existing vertices in a temporary buffer, reallocate the vbo, and copy them back.
+            (gl:bind-buffer :copy-write-buffer tmp)
+            (%gl:buffer-data :copy-write-buffer used-bytes (cffi:null-pointer) :stream-copy)
+            (%gl:copy-buffer-sub-data :array-buffer :copy-write-buffer 0 0 used-bytes)
+            (%gl:buffer-data :array-buffer (* new-capacity *cffi-float-size*) (cffi:null-pointer) :dynamic-draw)
+            (%gl:copy-buffer-sub-data :copy-write-buffer :array-buffer 0 0 used-bytes)
+            (gl:bind-buffer :copy-write-buffer 0)
+            (gl:delete-buffers (list tmp))))
+        (setf (mesh-capacity mesh) new-capacity)))))
 
 (defclass boxer-opengl-model (boxer-gl-model)
   ((xyz-rgba-mesh :initform nil)
@@ -121,6 +149,7 @@
                                 :program (shader-program (lines-shader device))
                                 :vao     (mesh-vao mesh)
                                 :buffer  (mesh-vbo mesh))
+      (ensure-mesh-capacity mesh (* 6 7))
 
       (dotimes (i (length vertices))
         (setf (gl:glaref arr i) (aref vertices i)))
@@ -151,6 +180,7 @@
                                 :program (shader-program (lines-shader device))
                                 :vao     (mesh-vao mesh)
                                 :buffer  (mesh-vbo mesh))
+      (ensure-mesh-capacity mesh (* 6 7))
 
       (dotimes (i (length vertices))
         (setf (gl:glaref arr i) (aref vertices i)))
@@ -205,8 +235,9 @@
 
                                      xpos+w ypos       0.0 (+ tx (/ t-wid (glyph-atlas-width atlas))) ty                                           (aref rgb 1) (aref rgb 2) (aref rgb 3) (aref rgb 4) ;; 1.0 0.0
                                      ))
-             (arr (gl:alloc-gl-array :float (length vertices)))
-            )
+             ;; Reuse the mesh's scratch array rather than allocating a new C array per char
+             (arr (slot-value mesh 'arr)))
+        (ensure-mesh-capacity mesh (length vertices))
         (dotimes (i (length vertices))
           (setf (gl:glaref arr i) (aref vertices i)))
 
